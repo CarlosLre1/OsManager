@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OS Manager — Gestão de Ordens de Serviço</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Barlow:wght@300;400;500;600&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js"></script>
+</head>
+
+<body>
+  <!-- LOGIN SCREEN -->
+  <div id="loginScreen" class="login-screen">
+    <div class="login-bg-grid"></div>
+    <div class="login-box">
+      <div class="login-logo">
+        <div class="logo-icon">⚙</div>
+        <h1>OS MANAGER</h1>
+        <p>Sistema de Gestão de Ordens de Serviço</p>
+      </div>
+      <div class="login-form">
+        <div class="form-group">
+          <label>USUÁRIO</label>
+          <input type="text" id="loginUser" placeholder="admin / tecnico" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label>SENHA</label>
+          <input type="password" id="loginPass" placeholder="••••••" />
+        </div>
+        <div id="loginError" class="login-error hidden">Credenciais inválidas</div>
+        <button class="btn-login" onclick="App.login()">ENTRAR</button>
+        <div class="login-hint">
+          <span>admin / admin123</span> &nbsp;|&nbsp; <span>tecnico / tec123</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app" class="hidden">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-logo">⚙ OS MANAGER</div>
+        <nav class="topbar-nav" id="mainNav">
+          <a href="#" class="nav-link active" data-page="dashboard" onclick="App.navigate('dashboard')">Dashboard</a>
+          <a href="#" class="nav-link" data-page="os-list" onclick="App.navigate('os-list')">Ordens de Serviço</a>
+          <a href="#" class="nav-link admin-only" data-page="new-os" onclick="App.navigate('new-os')">Nova OS</a>
+          <a href="#" class="nav-link" data-page="technician" onclick="App.navigate('technician')">Painel Técnico</a>
+          <a href="#" class="nav-link" data-page="tv-mode" onclick="App.navigate('tv-mode')">TV/Dashboard</a>
+          <a href="#" class="nav-link admin-only" data-page="logs" onclick="App.navigate('logs')">Logs</a>
+        </nav>
+      </div>
+      <div class="topbar-right">
+        <div class="user-badge" id="userBadge"></div>
+        <button class="btn-logout" onclick="App.logout()">SAIR</button>
+      </div>
+    </header>
+
+    <!-- PAGES -->
+    <main class="main-content">
+
+      <!-- DASHBOARD PAGE -->
+      <div id="page-dashboard" class="page active">
+        <div class="page-header">
+          <h2 class="page-title">Dashboard</h2>
+          <span class="page-subtitle">Visão geral das operações</span>
+        </div>
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="dashboard-grid">
+          <div class="dash-section">
+            <h3 class="section-title">OS Recentes</h3>
+            <div id="recentOS"></div>
+          </div>
+          <div class="dash-section">
+            <h3 class="section-title">Últimas Atividades</h3>
+            <div id="recentLogs"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- OS LIST PAGE -->
+      <div id="page-os-list" class="page">
+        <div class="page-header">
+          <h2 class="page-title">Ordens de Serviço</h2>
+          <button class="btn-primary admin-only" onclick="App.navigate('new-os')">+ Nova OS</button>
+        </div>
+        <div class="filters-bar">
+          <input type="text" id="searchOS" placeholder="Buscar por número..." oninput="UI.filterOS()" />
+          <select id="filterStatus" onchange="UI.filterOS()">
+            <option value="">Todos os status</option>
+            <option value="Nova OS">Nova OS</option>
+            <option value="Verificação em andamento">Verificação em andamento</option>
+            <option value="Orçamento feito">Orçamento feito</option>
+            <option value="Orçamento aprovado">Orçamento aprovado</option>
+            <option value="Finalizando serviço">Finalizando serviço</option>
+            <option value="OS Finalizada">OS Finalizada</option>
+          </select>
+          <select id="filterType" onchange="UI.filterOS()">
+            <option value="">Todos os tipos</option>
+            <option value="revisão">Revisão</option>
+            <option value="garantia">Garantia</option>
+          </select>
+          <select id="filterTech" onchange="UI.filterOS()">
+            <option value="">Todos os técnicos</option>
+          </select>
+        </div>
+        <div id="osTable"></div>
+      </div>
+
+      <!-- NEW/EDIT OS PAGE -->
+      <div id="page-new-os" class="page">
+        <div class="page-header">
+          <h2 class="page-title" id="osFormTitle">Nova Ordem de Serviço</h2>
+        </div>
+        <div class="form-card">
+          <input type="hidden" id="editingOsId" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label>CLIENTE <span class="req">*</span></label>
+              <input type="text" id="osCliente" placeholder="Nome do cliente" />
+              <span class="field-error" id="err-osCliente"></span>
+            </div>
+            <div class="form-group">
+              <label>MODELO DO VEÍCULO <span class="req">*</span></label>
+              <input type="text" id="osVeiculo" placeholder="Ex: GTX Standard 2026" />
+              <span class="field-error" id="err-osVeiculo"></span>
+            </div>
+            <div class="form-group">
+              <label>CHASSI <span class="req">*</span></label>
+              <input type="text" id="osChassi" placeholder="Chassi" maxlength="30" />
+              <span class="field-error" id="err-osChassi"></span>
+            </div>
+            <div class="form-group">
+              <label>TIPO</label>
+              <select id="osTipo">
+                <option value="revisão">Revisão</option>
+                <option value="garantia">Garantia</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>TÉCNICO RESPONSÁVEL</label>
+              <select id="osTecnico">
+                <option value="">— Sem técnico —</option>
+                <option value="ROGER MARTINS DAUMER">ROGER MARTINS DAUMER</option>
+                <option value="GABRIELL FELIPHER GAMBARO FRANCO">GABRIELL FELIPHER GAMBARO FRANCO</option>
+                <option value="THIAGO CESAR PITALUGA SOETHE">THIAGO CESAR PITALUGA SOETHE</option>
+                <option value="GUSTAVO HENRIQUE SIBIRINO">GUSTAVO HENRIQUE SIBIRINO</option>
+                <option value="ÍGOR DA LUZ DE SOUZA">ÍGOR DA LUZ DE SOUZA</option>
+              </select>
+            </div>
+            <div class="form-group full-width">
+              <label>DESCRIÇÃO DO PROBLEMA <span class="req">*</span></label>
+              <textarea id="osDescricao" rows="3" placeholder="Descreva o problema relatado pelo cliente..."></textarea>
+              <span class="field-error" id="err-osDescricao"></span>
+            </div>
+          </div>
+
+          <!-- BUDGET SECTION -->
+          <div class="budget-section">
+            <div class="budget-header">
+              <h3>Orçamento</h3>
+              <button class="btn-secondary" onclick="UI.addBudgetItemRow()">+ Adicionar Item</button>
+            </div>
+            <div id="budgetItemsContainer">
+              <div class="budget-empty" id="budgetEmpty">Nenhum item adicionado. Clique em "Adicionar Item".</div>
+            </div>
+            <div class="budget-total-row">
+              <span>TOTAL DO ORÇAMENTO</span>
+              <span class="budget-total-value" id="budgetTotal">R$ 0,00</span>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn-secondary" onclick="App.navigate('os-list')">Cancelar</button>
+            <button class="btn-primary" onclick="UI.saveOS()">Salvar OS</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- OS DETAIL PAGE -->
+      <div id="page-os-detail" class="page">
+        <div id="osDetailContent"></div>
+      </div>
+
+      <!-- TECHNICIAN PAGE -->
+      <div id="page-technician" class="page">
+        <div class="page-header">
+          <h2 class="page-title">🔧 Painel do Técnico</h2>
+          <span class="page-subtitle">OS disponíveis para execução</span>
+        </div>
+        <div id="technicianGrid"></div>
+      </div>
+
+      <!-- TV MODE PAGE -->
+      <div id="page-tv-mode" class="page tv-page">
+        <div class="tv-header">
+          <div class="tv-logo">⚙ OS MANAGER</div>
+          <div class="tv-clock" id="tvClock"></div>
+          <button class="btn-fullscreen" onclick="UI.toggleFullscreen()">⛶ Tela Cheia</button>
+        </div>
+        <div id="tvGrid"></div>
+        <div class="tv-footer">Atualização automática a cada 10 segundos</div>
+      </div>
+
+      <!-- LOGS PAGE -->
+      <div id="page-logs" class="page">
+        <div class="page-header">
+          <h2 class="page-title">Registro de Atividades</h2>
+          <button class="btn-danger" onclick="LogService.clearLogs()">Limpar Logs</button>
+        </div>
+        <div id="logsTable"></div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modal" class="modal-overlay hidden" onclick="UI.closeModal(event)">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span id="modalTitle">Título</span>
+        <button class="modal-close" onclick="UI.closeModal()">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toastContainer"></div>
+</body>
+
+</html>
